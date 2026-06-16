@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: signalops-api
+spec:
+  replicas: {{ .Values.api.replicas }}
+  selector:
+    matchLabels:
+      app: signalops-api
+  template:
+    metadata:
+      labels:
+        app: signalops-api
+    spec:
+      containers:
+        - name: api
+          image: "{{ .Values.image.repository }}-api:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.api.port }}
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:{{ .Values.api.port }}"
+            - name: ConnectionStrings__SignalOpsDb
+              value: {{ .Values.connectionStrings.signalOpsDb | quote }}
+            - name: Messaging__Provider
+              value: {{ .Values.messaging.provider | quote }}
+            - name: RabbitMq__HostName
+              value: {{ .Values.rabbitmq.hostName | quote }}
+            - name: RabbitMq__Port
+              value: {{ .Values.rabbitmq.port | quote }}
+            - name: RabbitMq__UserName
+              value: {{ .Values.rabbitmq.userName | quote }}
+            - name: RabbitMq__Password
+              value: {{ .Values.rabbitmq.password | quote }}

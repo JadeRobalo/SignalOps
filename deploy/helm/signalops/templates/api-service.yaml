@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: signalops-api
+spec:
+  selector:
+    app: signalops-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: {{ .Values.api.port }}

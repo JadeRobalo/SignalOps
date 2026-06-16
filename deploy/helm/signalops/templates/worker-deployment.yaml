@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: signalops-worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      app: signalops-worker
+  template:
+    metadata:
+      labels:
+        app: signalops-worker
+    spec:
+      containers:
+        - name: worker
+          image: "{{ .Values.image.repository }}-worker:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: ConnectionStrings__SignalOpsDb
+              value: {{ .Values.connectionStrings.signalOpsDb | quote }}
+            - name: Messaging__Provider
+              value: {{ .Values.messaging.provider | quote }}
+            - name: RabbitMq__HostName
+              value: {{ .Values.rabbitmq.hostName | quote }}
+            - name: RabbitMq__Port
+              value: {{ .Values.rabbitmq.port | quote }}
+            - name: RabbitMq__UserName
+              value: {{ .Values.rabbitmq.userName | quote }}
+            - name: RabbitMq__Password
+              value: {{ .Values.rabbitmq.password | quote }}

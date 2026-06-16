@@ -1,0 +1,60 @@
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: signalops-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "SignalOps!2026"
+    ports:
+      - "14333:1433"
+    volumes:
+      - signalops-sql-data:/var/opt/mssql
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: signalops-rabbitmq
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+
+  api:
+    build:
+      context: .
+      dockerfile: src/SignalOps.Api/Dockerfile
+    container_name: signalops-api
+    depends_on:
+      - sql
+      - rabbitmq
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__SignalOpsDb: "Server=sql,1433;Database=SignalOps;User Id=sa;Password=SignalOps!2026;TrustServerCertificate=True"
+      Database__EnsureCreated: "true"
+      Database__Seed: "true"
+      Messaging__Provider: "rabbitmq"
+      RabbitMq__HostName: "rabbitmq"
+      RabbitMq__Port: "5672"
+      RabbitMq__UserName: "guest"
+      RabbitMq__Password: "guest"
+    ports:
+      - "5204:8080"
+
+  worker:
+    build:
+      context: .
+      dockerfile: src/SignalOps.Worker/Dockerfile
+    container_name: signalops-worker
+    depends_on:
+      - sql
+      - rabbitmq
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__SignalOpsDb: "Server=sql,1433;Database=SignalOps;User Id=sa;Password=SignalOps!2026;TrustServerCertificate=True"
+      Messaging__Provider: "rabbitmq"
+      RabbitMq__HostName: "rabbitmq"
+      RabbitMq__Port: "5672"
+      RabbitMq__UserName: "guest"
+      RabbitMq__Password: "guest"
+
+volumes:
+  signalops-sql-data:

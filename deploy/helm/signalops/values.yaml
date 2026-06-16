@@ -1,0 +1,23 @@
+image:
+  repository: ghcr.io/example/signalops
+  tag: "local"
+  pullPolicy: IfNotPresent
+
+api:
+  replicas: 1
+  port: 8080
+
+worker:
+  replicas: 1
+
+connectionStrings:
+  signalOpsDb: "Server=sql,1433;Database=SignalOps;User Id=sa;Password=change-me;TrustServerCertificate=True"
+
+messaging:
+  provider: rabbitmq
+
+rabbitmq:
+  hostName: rabbitmq
+  port: 5672
+  userName: guest
+  password: guest

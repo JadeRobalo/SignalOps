@@ -1,0 +1,6 @@
+apiVersion: v2
+name: signalops
+description: SignalOps telemetry platform scaffold
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

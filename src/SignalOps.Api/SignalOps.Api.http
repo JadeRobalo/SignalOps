@@ -1,0 +1,24 @@
+@SignalOps.Api_HostAddress = http://localhost:5204
+@DeviceId = 91e2e57b-e064-4cf5-8f9e-68741a5370e5
+
+GET {{SignalOps.Api_HostAddress}}/health
+
+###
+
+GET {{SignalOps.Api_HostAddress}}/api/devices
+Accept: application/json
+
+###
+
+GET {{SignalOps.Api_HostAddress}}/api/operations/summary
+Accept: application/json
+
+###
+
+POST {{SignalOps.Api_HostAddress}}/api/devices/{{DeviceId}}/simulate/TemperatureCelsius?value=91.4
+Accept: application/json
+
+###
+
+GET {{SignalOps.Api_HostAddress}}/api/alerts/open?limit=25
+Accept: application/json
